@@ -1,19 +1,18 @@
 package ma.ensa.AgileFlow.entity;
 
+import ma.ensa.AgileFlow.enums.RoleProjet;
 import jakarta.persistence.*;
 import lombok.*;
-import ma.ensa.AgileFlow.enums.RoleProjet;
-import java.time.LocalDateTime;
+import org.hibernate.annotations.CreationTimestamp;
+import java.time.*;
+import java.util.*;
 
 @Entity
-@Table(name = "membres_projet", uniqueConstraints = {
-                @UniqueConstraint(
-                        columnNames = {"utilisateur_id", "projet_id"}
-                )})
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
+@Getter @Setter
+@NoArgsConstructor @AllArgsConstructor
+@Builder
+@Table(name = "membre_projet",
+        uniqueConstraints = @UniqueConstraint(columnNames = {"utilisateur_id", "projet_id"}))
 public class MembreProjet {
 
     @Id
@@ -24,16 +23,22 @@ public class MembreProjet {
     @Column(nullable = false)
     private RoleProjet role;
 
-    @Column(nullable = false)
-    private LocalDateTime dateAjout = LocalDateTime.now();
+    @CreationTimestamp
+    @Column(updatable = false)
+    private LocalDate dateAjout;
 
-    // Plusieurs participations peuvent concerner un utilisateur
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "utilisateur_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "utilisateur_id")
+    @ToString.Exclude
     private Utilisateur utilisateur;
 
-    // Plusieurs participations peuvent concerner un projet
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "projet_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "projet_id")
+    @ToString.Exclude
     private Projet projet;
+
+    @OneToMany(mappedBy = "developpeur")
+    @Builder.Default
+    @ToString.Exclude
+    private List<AffectationTask> affectations = new ArrayList<>();
 }
