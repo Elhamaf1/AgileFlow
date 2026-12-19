@@ -2,15 +2,17 @@ package ma.ensa.AgileFlow.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 @Getter
 @Setter
-public class LoginRequest {
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class ConnexionRequestDTO {
 
     @NotBlank(message = "L'email est obligatoire")
-    @Email(message = "Email invalide")
+    @Email(message = "Format email invalide")
     private String email;
 
     @NotBlank(message = "Le mot de passe est obligatoire")

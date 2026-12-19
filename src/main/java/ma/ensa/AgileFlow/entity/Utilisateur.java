@@ -26,7 +26,6 @@ public class Utilisateur {
     @Column(nullable = false, unique = true)
     private String email;
 
-    // stocké haché (BCrypt), jamais exposé dans un DTO de réponse
     @Column(nullable = false)
     private String motDePasse;
 

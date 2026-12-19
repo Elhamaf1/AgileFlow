@@ -1,11 +1,8 @@
-
 package ma.ensa.AgileFlow.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import ma.ensa.AgileFlow.dto.AjouterMembreRequest;
 import ma.ensa.AgileFlow.dto.MembreProjetDTO;
-import ma.ensa.AgileFlow.enums.RoleProjet;
 import ma.ensa.AgileFlow.service.MembreProjetService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,64 +11,46 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/projets/{projetId}/membres")
+@RequestMapping("/api/membres-projet")
 @RequiredArgsConstructor
 public class MembreProjetController {
 
     private final MembreProjetService membreProjetService;
 
-    // Ajouter un membre
     @PostMapping
-    public ResponseEntity<MembreProjetDTO> ajouterMembre(
-            @PathVariable Long projetId,
-            @Valid @RequestBody AjouterMembreRequest request,
-            @RequestParam Long demandeurId) {
-
-        MembreProjetDTO membre = membreProjetService.ajouterMembre(
-                projetId, request, demandeurId
-        );
-
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(membre);
+    public ResponseEntity<MembreProjetDTO> ajouter(
+            @Valid @RequestBody MembreProjetDTO dto) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(membreProjetService.ajouter(dto));
     }
 
-    // Afficher les membres d'un projet
-    @GetMapping
-    public ResponseEntity<List<MembreProjetDTO>> listerMembres(
+    @GetMapping("/{id}")
+    public ResponseEntity<MembreProjetDTO> trouverParId(@PathVariable Long id) {
+        return ResponseEntity.ok(membreProjetService.trouverParId(id));
+    }
+
+    @GetMapping("/projet/{projetId}")
+    public ResponseEntity<List<MembreProjetDTO>> trouverParProjet(
             @PathVariable Long projetId) {
-
-        return ResponseEntity.ok(
-                membreProjetService.listerMembres(projetId)
-        );
+        return ResponseEntity.ok(membreProjetService.trouverParProjet(projetId));
     }
 
-    // Supprimer un membre
-    @DeleteMapping("/{membreId}")
-    public ResponseEntity<Void> supprimerMembre(
-            @PathVariable Long projetId,
-            @PathVariable Long membreId,
-            @RequestParam Long demandeurId) {
+    @GetMapping("/utilisateur/{utilisateurId}")
+    public ResponseEntity<List<MembreProjetDTO>> trouverParUtilisateur(
+            @PathVariable Long utilisateurId) {
+        return ResponseEntity.ok(membreProjetService.trouverParUtilisateur(utilisateurId));
+    }
 
-        membreProjetService.supprimerMembre(
-                projetId, membreId, demandeurId
-        );
+    @PutMapping("/{id}")
+    public ResponseEntity<MembreProjetDTO> modifier(
+            @PathVariable Long id,
+            @Valid @RequestBody MembreProjetDTO dto) {
+        return ResponseEntity.ok(membreProjetService.modifier(id, dto));
+    }
 
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> supprimer(@PathVariable Long id) {
+        membreProjetService.supprimer(id);
         return ResponseEntity.noContent().build();
-    }
-
-    // Changer le rôle d'un membre
-    @PutMapping("/{membreId}/role")
-    public ResponseEntity<MembreProjetDTO> changerRole(
-            @PathVariable Long projetId,
-            @PathVariable Long membreId,
-            @RequestParam RoleProjet nouveauRole,
-            @RequestParam Long demandeurId) {
-
-        return ResponseEntity.ok(
-                membreProjetService.changerRole(
-                        projetId, membreId, nouveauRole, demandeurId
-                )
-        );
     }
 }

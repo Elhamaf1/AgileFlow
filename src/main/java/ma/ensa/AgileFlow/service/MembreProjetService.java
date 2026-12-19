@@ -1,175 +1,88 @@
 package ma.ensa.AgileFlow.service;
 
-import ma.ensa.AgileFlow.dto.AjouterMembreRequest;
 import ma.ensa.AgileFlow.dto.MembreProjetDTO;
-import ma.ensa.AgileFlow.dto.UtilisateurDTO;
 import ma.ensa.AgileFlow.entity.MembreProjet;
 import ma.ensa.AgileFlow.entity.Projet;
 import ma.ensa.AgileFlow.entity.Utilisateur;
-import ma.ensa.AgileFlow.enums.RoleProjet;
+import ma.ensa.AgileFlow.mapper.MembreProjetMapper;
 import ma.ensa.AgileFlow.repository.MembreProjetRepository;
 import ma.ensa.AgileFlow.repository.ProjetRepository;
 import ma.ensa.AgileFlow.repository.UtilisateurRepository;
-
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
+@Transactional
 public class MembreProjetService {
 
     private final MembreProjetRepository membreProjetRepository;
     private final UtilisateurRepository utilisateurRepository;
     private final ProjetRepository projetRepository;
+    private final MembreProjetMapper membreProjetMapper;
 
-    public MembreProjetService(
-            MembreProjetRepository membreProjetRepository,
-            UtilisateurRepository utilisateurRepository,
-            ProjetRepository projetRepository) {
-
-        this.membreProjetRepository = membreProjetRepository;
-        this.utilisateurRepository = utilisateurRepository;
-        this.projetRepository = projetRepository;
-    }
-
-    // Ajouter un membre
-    public MembreProjetDTO ajouterMembre(
-            Long projetId,
-            AjouterMembreRequest request,
-            Long demandeurId) {
-
-        verifierProductOwner(projetId, demandeurId);
-
-        Projet projet = projetRepository.findById(projetId)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Projet introuvable"
-                ));
-
-        Utilisateur utilisateur = utilisateurRepository
-                .findByEmail(request.getEmail())
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Utilisateur introuvable"
-                ));
+    public MembreProjetDTO ajouter(MembreProjetDTO dto) {
 
         if (membreProjetRepository.existsByUtilisateurIdAndProjetId(
-                        utilisateur.getId(), projetId)) {
-
-            throw new IllegalArgumentException(
-                    "Cet utilisateur est déjà membre du projet"
-            );
+                dto.getUtilisateurId(), dto.getProjetId())) {
+            throw new IllegalStateException("Cet utilisateur est déjà membre du projet");
         }
 
-        MembreProjet membre = new MembreProjet();
+        Utilisateur utilisateur = utilisateurRepository.findById(dto.getUtilisateurId())
+                .orElseThrow(() -> new RuntimeException("Utilisateur introuvable"));
+
+        Projet projet = projetRepository.findById(dto.getProjetId())
+                .orElseThrow(() -> new RuntimeException("Projet introuvable"));
+
+        MembreProjet membre = membreProjetMapper.toEntity(dto);
         membre.setUtilisateur(utilisateur);
         membre.setProjet(projet);
-        membre.setRole(request.getRole());
-        membre.setDateAjout(LocalDateTime.now());
+        membre.setDateAjout(LocalDate.now());
 
-        return convertirEnDTO(membreProjetRepository.save(membre));
+        return membreProjetMapper.toDTO(membreProjetRepository.save(membre));
     }
 
-    // Lister les membres d'un projet
-    public List<MembreProjetDTO> listerMembres(Long projetId) {
+    @Transactional(readOnly = true)
+    public MembreProjetDTO trouverParId(Long id) {
+        MembreProjet membre = membreProjetRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Membre introuvable"));
 
-        if (!projetRepository.existsById(projetId)) {
-            throw new IllegalArgumentException(
-                    "Projet introuvable"
-            );
-        }
+        return membreProjetMapper.toDTO(membre);
+    }
 
-        return membreProjetRepository
-                .findByProjetId(projetId)
+    @Transactional(readOnly = true)
+    public List<MembreProjetDTO> trouverParProjet(Long projetId) {
+        return membreProjetRepository.findByProjetId(projetId)
                 .stream()
-                .map(this::convertirEnDTO)
+                .map(membreProjetMapper::toDTO)
                 .toList();
     }
 
-    // Supprimer un membre
-    public void supprimerMembre(
-            Long projetId, Long membreId, Long demandeurId) {
+    @Transactional(readOnly = true)
+    public List<MembreProjetDTO> trouverParUtilisateur(Long utilisateurId) {
+        return membreProjetRepository.findByUtilisateurId(utilisateurId)
+                .stream()
+                .map(membreProjetMapper::toDTO)
+                .toList();
+    }
 
-        verifierProductOwner(projetId, demandeurId);
-        MembreProjet membre = membreProjetRepository
-                .findById(membreId)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Membre introuvable"
-                ));
+    public MembreProjetDTO modifier(Long id, MembreProjetDTO dto) {
+        MembreProjet membre = membreProjetRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Membre introuvable"));
 
-        if (!membre.getProjet().getId().equals(projetId)) {
-            throw new IllegalArgumentException(
-                    "Ce membre n'appartient pas à ce projet"
-            );
-        }
+        membreProjetMapper.updateEntity(dto, membre);
 
-        if (membre.getRole() == RoleProjet.PRODUCT_OWNER) {
-            throw new IllegalStateException(
-                    "Impossible de supprimer le Product Owner"
-            );
-        }
+        return membreProjetMapper.toDTO(membreProjetRepository.save(membre));
+    }
+
+    public void supprimer(Long id) {
+        MembreProjet membre = membreProjetRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Membre introuvable"));
 
         membreProjetRepository.delete(membre);
-    }
-
-    // Modifier le rôle d'un membre
-    public MembreProjetDTO changerRole(
-            Long projetId,
-            Long membreId,
-            RoleProjet nouveauRole,
-            Long demandeurId) {
-
-        verifierProductOwner(projetId, demandeurId);
-        MembreProjet membre = membreProjetRepository
-                .findById(membreId)
-                .orElseThrow(() -> new IllegalArgumentException("Membre introuvable"));
-
-        if (!membre.getProjet().getId().equals(projetId)) {
-            throw new IllegalArgumentException("Ce membre n'appartient pas à ce projet");
-        }
-
-        if (membre.getRole() == RoleProjet.PRODUCT_OWNER || nouveauRole == RoleProjet.PRODUCT_OWNER) {
-
-            throw new IllegalArgumentException("Le rôle Product Owner ne peut pas être modifié ici");
-        }
-        membre.setRole(nouveauRole);
-        return convertirEnDTO(membreProjetRepository.save(membre));
-    }
-
-    // Vérifier les droits du demandeur
-    private void verifierProductOwner(
-            Long projetId, Long utilisateurId) {
-
-        MembreProjet membre = membreProjetRepository
-                .findByUtilisateurIdAndProjetId(
-                        utilisateurId, projetId
-                )
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Vous n'êtes pas membre de ce projet"
-                ));
-
-        if (membre.getRole() != RoleProjet.PRODUCT_OWNER) {
-            throw new IllegalStateException(
-                    "Seul le Product Owner peut gérer les membres"
-            );
-        }
-    }
-
-    // Conversion Entity vers DTO
-    private MembreProjetDTO convertirEnDTO(MembreProjet membre) {
-
-        Utilisateur utilisateur = membre.getUtilisateur();
-
-        UtilisateurDTO utilisateurDTO = new UtilisateurDTO(
-                utilisateur.getId(),
-                utilisateur.getNom(),
-                utilisateur.getPrenom(),
-                utilisateur.getEmail()
-        );
-
-        return new MembreProjetDTO(
-                membre.getId(),
-                utilisateurDTO,
-                membre.getRole()
-        );
     }
 }

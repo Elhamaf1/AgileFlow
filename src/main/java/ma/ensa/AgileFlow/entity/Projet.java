@@ -1,6 +1,6 @@
 package ma.ensa.AgileFlow.entity;
 
-import ma.ensa.AgileFlow.StatutProjet;
+import ma.ensa.AgileFlow.enums.StatutProjet;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;

@@ -1,10 +1,9 @@
-
 package ma.ensa.AgileFlow.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import ma.ensa.AgileFlow.dto.LoginRequest;
-import ma.ensa.AgileFlow.dto.RegisterRequest;
+import ma.ensa.AgileFlow.dto.InscriptionRequestDTO;
+import ma.ensa.AgileFlow.dto.ConnexionRequestDTO;
 import ma.ensa.AgileFlow.dto.UtilisateurDTO;
 import ma.ensa.AgileFlow.service.AuthService;
 import org.springframework.http.HttpStatus;
@@ -18,22 +17,16 @@ public class AuthController {
 
     private final AuthService authService;
 
-    // Inscription
-    @PostMapping("/register")
+    @PostMapping("/inscription")
     public ResponseEntity<UtilisateurDTO> inscrire(
-            @Valid @RequestBody RegisterRequest request) {
-
-        UtilisateurDTO utilisateur = authService.inscrire(request);
+            @Valid @RequestBody InscriptionRequestDTO request) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(utilisateur);
+                .body(authService.inscrire(request));
     }
 
-    // Connexion
-    @PostMapping("/login")
+    @PostMapping("/connexion")
     public ResponseEntity<UtilisateurDTO> connecter(
-            @Valid @RequestBody LoginRequest request) {
-
-        UtilisateurDTO utilisateur = authService.connecter(request);
-        return ResponseEntity.ok(utilisateur);
+            @Valid @RequestBody ConnexionRequestDTO request) {
+        return ResponseEntity.ok(authService.connecter(request));
     }
 }
