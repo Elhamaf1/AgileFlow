@@ -9,6 +9,7 @@ import ma.ensa.AgileFlow.mapper.UtilisateurMapper;
 import ma.ensa.AgileFlow.repository.UtilisateurRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import jakarta.persistence.EntityNotFoundException;
 
 @Service
 public class AuthService {

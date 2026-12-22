@@ -9,7 +9,7 @@ import ma.ensa.AgileFlow.repository.SprintRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import jakarta.persistence.EntityNotFoundException;
 import java.util.List;
 
 @Service
@@ -24,7 +24,7 @@ public class SprintBacklogService {
     public SprintBacklogDTO creer(SprintBacklogDTO dto) {
 
         Sprint sprint = sprintRepository.findById(dto.getSprintId())
-                .orElseThrow(() -> new RuntimeException("Sprint introuvable"));
+                .orElseThrow(() -> new EntityNotFoundException("Sprint introuvable"));
 
         if (sprintBacklogRepository.findBySprintId(dto.getSprintId()).isPresent()) {
             throw new IllegalStateException("Ce Sprint possède déjà un Sprint Backlog");
@@ -39,7 +39,7 @@ public class SprintBacklogService {
     @Transactional(readOnly = true)
     public SprintBacklogDTO trouverParId(Long id) {
         SprintBacklog backlog = sprintBacklogRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Sprint Backlog introuvable"));
+                .orElseThrow(() -> new EntityNotFoundException("Sprint Backlog introuvable"));
 
         return sprintBacklogMapper.toDTO(backlog);
     }
@@ -47,7 +47,7 @@ public class SprintBacklogService {
     @Transactional(readOnly = true)
     public SprintBacklogDTO trouverParSprint(Long sprintId) {
         SprintBacklog backlog = sprintBacklogRepository.findBySprintId(sprintId)
-                .orElseThrow(() -> new RuntimeException("Sprint Backlog introuvable"));
+                .orElseThrow(() -> new EntityNotFoundException("Sprint Backlog introuvable"));
 
         return sprintBacklogMapper.toDTO(backlog);
     }
@@ -62,7 +62,7 @@ public class SprintBacklogService {
 
     public SprintBacklogDTO modifier(Long id, SprintBacklogDTO dto) {
         SprintBacklog backlog = sprintBacklogRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Sprint Backlog introuvable"));
+                .orElseThrow(() -> new EntityNotFoundException("Sprint Backlog introuvable"));
 
         sprintBacklogMapper.updateEntity(dto, backlog);
 
@@ -71,7 +71,7 @@ public class SprintBacklogService {
 
     public void supprimer(Long id) {
         SprintBacklog backlog = sprintBacklogRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Sprint Backlog introuvable"));
+                .orElseThrow(() -> new EntityNotFoundException("Sprint Backlog introuvable"));
 
         sprintBacklogRepository.delete(backlog);
     }

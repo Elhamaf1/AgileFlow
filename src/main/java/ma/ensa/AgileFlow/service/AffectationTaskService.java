@@ -12,7 +12,7 @@ import ma.ensa.AgileFlow.repository.TaskRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import jakarta.persistence.EntityNotFoundException;
 import java.util.List;
 
 @Service
@@ -28,10 +28,10 @@ public class AffectationTaskService {
     public AffectationTaskDTO affecter(AffectationTaskDTO dto) {
 
         Task task = taskRepository.findById(dto.getTaskId())
-                .orElseThrow(() -> new RuntimeException("Task introuvable"));
+                .orElseThrow(() -> new EntityNotFoundException("Task introuvable"));
 
         MembreProjet developpeur = membreProjetRepository.findById(dto.getDeveloppeurId())
-                .orElseThrow(() -> new RuntimeException("Développeur introuvable"));
+                .orElseThrow(() -> new EntityNotFoundException("Développeur introuvable"));
 
         if (developpeur.getRole() != RoleProjet.DEVELOPPEUR) {
             throw new IllegalStateException("Ce membre n'a pas le rôle DEVELOPPEUR");
@@ -58,7 +58,7 @@ public class AffectationTaskService {
     @Transactional(readOnly = true)
     public AffectationTaskDTO trouverParId(Long id) {
         AffectationTask affectation = affectationTaskRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Affectation introuvable"));
+                .orElseThrow(() -> new EntityNotFoundException("Affectation introuvable"));
 
         return affectationTaskMapper.toDTO(affectation);
     }
@@ -81,7 +81,7 @@ public class AffectationTaskService {
 
     public void supprimer(Long id) {
         AffectationTask affectation = affectationTaskRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Affectation introuvable"));
+                .orElseThrow(() -> new EntityNotFoundException("Affectation introuvable"));
 
         affectationTaskRepository.delete(affectation);
     }

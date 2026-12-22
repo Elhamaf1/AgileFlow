@@ -11,7 +11,7 @@ import ma.ensa.AgileFlow.repository.UtilisateurRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import jakarta.persistence.EntityNotFoundException;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -33,10 +33,10 @@ public class MembreProjetService {
         }
 
         Utilisateur utilisateur = utilisateurRepository.findById(dto.getUtilisateurId())
-                .orElseThrow(() -> new RuntimeException("Utilisateur introuvable"));
+                .orElseThrow(() -> new EntityNotFoundException("Utilisateur introuvable"));
 
         Projet projet = projetRepository.findById(dto.getProjetId())
-                .orElseThrow(() -> new RuntimeException("Projet introuvable"));
+                .orElseThrow(() -> new EntityNotFoundException("Projet introuvable"));
 
         MembreProjet membre = membreProjetMapper.toEntity(dto);
         membre.setUtilisateur(utilisateur);
@@ -49,7 +49,7 @@ public class MembreProjetService {
     @Transactional(readOnly = true)
     public MembreProjetDTO trouverParId(Long id) {
         MembreProjet membre = membreProjetRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Membre introuvable"));
+                .orElseThrow(() -> new EntityNotFoundException("Membre introuvable"));
 
         return membreProjetMapper.toDTO(membre);
     }
@@ -72,7 +72,7 @@ public class MembreProjetService {
 
     public MembreProjetDTO modifier(Long id, MembreProjetDTO dto) {
         MembreProjet membre = membreProjetRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Membre introuvable"));
+                .orElseThrow(() -> new EntityNotFoundException("Membre introuvable"));
 
         membreProjetMapper.updateEntity(dto, membre);
 
@@ -81,7 +81,7 @@ public class MembreProjetService {
 
     public void supprimer(Long id) {
         MembreProjet membre = membreProjetRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Membre introuvable"));
+                .orElseThrow(() -> new EntityNotFoundException("Membre introuvable"));
 
         membreProjetRepository.delete(membre);
     }

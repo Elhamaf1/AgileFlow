@@ -8,7 +8,7 @@ import ma.ensa.AgileFlow.repository.ProjetRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import jakarta.persistence.EntityNotFoundException;
 import java.util.List;
 
 @Service
@@ -33,7 +33,7 @@ public class ProjetService {
     @Transactional(readOnly = true)
     public ProjetDTO trouverParId(Long id) {
         Projet projet = projetRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Projet introuvable"));
+                .orElseThrow(() -> new EntityNotFoundException("Projet introuvable"));
 
         return projetMapper.toDTO(projet);
     }
@@ -56,7 +56,7 @@ public class ProjetService {
 
     public ProjetDTO modifier(Long id, ProjetDTO dto) {
         Projet projet = projetRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Projet introuvable"));
+                .orElseThrow(() -> new EntityNotFoundException("Projet introuvable"));
 
         if (!projet.getNom().equals(dto.getNom())
                 && projetRepository.existsByNom(dto.getNom())) {
@@ -70,7 +70,7 @@ public class ProjetService {
 
     public void supprimer(Long id) {
         Projet projet = projetRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Projet introuvable"));
+                .orElseThrow(() -> new EntityNotFoundException("Projet introuvable"));
 
         projetRepository.delete(projet);
     }

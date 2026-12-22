@@ -10,7 +10,7 @@ import ma.ensa.AgileFlow.repository.SprintRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import jakarta.persistence.EntityNotFoundException;
 import java.util.List;
 
 @Service
@@ -33,7 +33,7 @@ public class SprintService {
         }
 
         Projet projet = projetRepository.findById(dto.getProjetId())
-                .orElseThrow(() -> new RuntimeException("Projet introuvable"));
+                .orElseThrow(() -> new EntityNotFoundException("Projet introuvable"));
 
         Sprint sprint = sprintMapper.toEntity(dto);
         sprint.setProjet(projet);
@@ -45,7 +45,7 @@ public class SprintService {
     @Transactional(readOnly = true)
     public SprintDTO trouverParId(Long id) {
         Sprint sprint = sprintRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Sprint introuvable"));
+                .orElseThrow(() -> new EntityNotFoundException("Sprint introuvable"));
 
         return sprintMapper.toDTO(sprint);
     }
@@ -68,7 +68,7 @@ public class SprintService {
 
     public SprintDTO modifier(Long id, SprintDTO dto) {
         Sprint sprint = sprintRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Sprint introuvable"));
+                .orElseThrow(() -> new EntityNotFoundException("Sprint introuvable"));
 
         if (dto.getDateDebut() == null || dto.getDateFin() == null) {
             throw new IllegalArgumentException("Les dates du Sprint sont obligatoires");
@@ -85,7 +85,7 @@ public class SprintService {
 
     public void supprimer(Long id) {
         Sprint sprint = sprintRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Sprint introuvable"));
+                .orElseThrow(() -> new EntityNotFoundException("Sprint introuvable"));
 
         sprintRepository.delete(sprint);
     }

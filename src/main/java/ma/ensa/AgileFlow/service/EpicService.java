@@ -9,7 +9,7 @@ import ma.ensa.AgileFlow.repository.ProductBacklogRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import jakarta.persistence.EntityNotFoundException;
 import java.util.List;
 
 @Service
@@ -23,7 +23,7 @@ public class EpicService {
 
     public EpicDTO creer(EpicDTO dto) {
         ProductBacklog backlog = productBacklogRepository.findById(dto.getProductBacklogId())
-                .orElseThrow(() -> new RuntimeException("Product Backlog introuvable"));
+                .orElseThrow(() -> new EntityNotFoundException("Product Backlog introuvable"));
 
         Epic epic = epicMapper.toEntity(dto);
         epic.setProductBacklog(backlog);
@@ -34,7 +34,7 @@ public class EpicService {
     @Transactional(readOnly = true)
     public EpicDTO trouverParId(Long id) {
         Epic epic = epicRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Epic introuvable"));
+                .orElseThrow(() -> new EntityNotFoundException("Epic introuvable"));
 
         return epicMapper.toDTO(epic);
     }
@@ -57,7 +57,7 @@ public class EpicService {
 
     public EpicDTO modifier(Long id, EpicDTO dto) {
         Epic epic = epicRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Epic introuvable"));
+                .orElseThrow(() -> new EntityNotFoundException("Epic introuvable"));
 
         epicMapper.updateEntity(dto, epic);
 
@@ -65,7 +65,7 @@ public class EpicService {
                 && !dto.getProductBacklogId().equals(epic.getProductBacklog().getId())) {
 
             ProductBacklog backlog = productBacklogRepository.findById(dto.getProductBacklogId())
-                    .orElseThrow(() -> new RuntimeException("Product Backlog introuvable"));
+                    .orElseThrow(() -> new EntityNotFoundException("Product Backlog introuvable"));
 
             epic.setProductBacklog(backlog);
         }
@@ -75,7 +75,7 @@ public class EpicService {
 
     public void supprimer(Long id) {
         Epic epic = epicRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Epic introuvable"));
+                .orElseThrow(() -> new EntityNotFoundException("Epic introuvable"));
 
         epicRepository.delete(epic);
     }

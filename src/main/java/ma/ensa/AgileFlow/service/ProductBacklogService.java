@@ -9,7 +9,7 @@ import ma.ensa.AgileFlow.repository.ProjetRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import jakarta.persistence.EntityNotFoundException;
 import java.util.List;
 
 @Service
@@ -28,7 +28,7 @@ public class ProductBacklogService {
         }
 
         Projet projet = projetRepository.findById(dto.getProjetId())
-                .orElseThrow(() -> new RuntimeException("Projet introuvable"));
+                .orElseThrow(() -> new EntityNotFoundException("Projet introuvable"));
 
         ProductBacklog backlog = productBacklogMapper.toEntity(dto);
         backlog.setProjet(projet);
@@ -39,7 +39,7 @@ public class ProductBacklogService {
     @Transactional(readOnly = true)
     public ProductBacklogDTO trouverParId(Long id) {
         ProductBacklog backlog = productBacklogRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Product Backlog introuvable"));
+                .orElseThrow(() -> new EntityNotFoundException("Product Backlog introuvable"));
 
         return productBacklogMapper.toDTO(backlog);
     }
@@ -47,7 +47,7 @@ public class ProductBacklogService {
     @Transactional(readOnly = true)
     public ProductBacklogDTO trouverParProjet(Long projetId) {
         ProductBacklog backlog = productBacklogRepository.findByProjetId(projetId)
-                .orElseThrow(() -> new RuntimeException("Product Backlog introuvable"));
+                .orElseThrow(() -> new EntityNotFoundException("Product Backlog introuvable"));
 
         return productBacklogMapper.toDTO(backlog);
     }
@@ -62,7 +62,7 @@ public class ProductBacklogService {
 
     public ProductBacklogDTO modifier(Long id, ProductBacklogDTO dto) {
         ProductBacklog backlog = productBacklogRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Product Backlog introuvable"));
+                .orElseThrow(() -> new EntityNotFoundException("Product Backlog introuvable"));
 
         productBacklogMapper.updateEntity(dto, backlog);
 
@@ -71,7 +71,7 @@ public class ProductBacklogService {
 
     public void supprimer(Long id) {
         ProductBacklog backlog = productBacklogRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Product Backlog introuvable"));
+                .orElseThrow(() -> new EntityNotFoundException("Product Backlog introuvable"));
 
         productBacklogRepository.delete(backlog);
     }

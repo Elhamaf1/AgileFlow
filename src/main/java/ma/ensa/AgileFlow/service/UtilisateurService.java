@@ -7,7 +7,7 @@ import ma.ensa.AgileFlow.repository.UtilisateurRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import jakarta.persistence.EntityNotFoundException;
 import java.util.List;
 
 @Service
@@ -21,7 +21,7 @@ public class UtilisateurService {
     @Transactional(readOnly = true)
     public UtilisateurDTO trouverParId(Long id) {
         Utilisateur utilisateur = utilisateurRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Utilisateur introuvable"));
+                .orElseThrow(() -> new EntityNotFoundException("Utilisateur introuvable"));
 
         return utilisateurMapper.toDTO(utilisateur);
     }
@@ -29,7 +29,7 @@ public class UtilisateurService {
     @Transactional(readOnly = true)
     public UtilisateurDTO trouverParEmail(String email) {
         Utilisateur utilisateur = utilisateurRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Utilisateur introuvable"));
+                .orElseThrow(() -> new EntityNotFoundException("Utilisateur introuvable"));
 
         return utilisateurMapper.toDTO(utilisateur);
     }
@@ -44,7 +44,7 @@ public class UtilisateurService {
 
     public UtilisateurDTO modifier(Long id, UtilisateurDTO dto) {
         Utilisateur utilisateur = utilisateurRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Utilisateur introuvable"));
+                .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("Utilisateur introuvable"));
 
         utilisateurMapper.updateEntity(dto, utilisateur);
 
@@ -53,7 +53,7 @@ public class UtilisateurService {
 
     public void supprimer(Long id) {
         Utilisateur utilisateur = utilisateurRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Utilisateur introuvable"));
+                .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("Utilisateur introuvable"));
 
         utilisateurRepository.delete(utilisateur);
     }
